@@ -1,0 +1,34 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+
+metadata:
+  name: bluegreen-demo
+  namespace: argocd
+
+  labels:
+    parent-app: platform-root
+
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+
+spec:
+
+  project: default
+
+  source:
+    repoURL: https://github.com/radiku/argocd-rollouts-bluegreen-demo.git
+    targetRevision: HEAD
+    path: manifests
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: bluegreen-demo
+
+  syncPolicy:
+
+    automated:
+      prune: true
+      selfHeal: true
+
+    syncOptions:
+      - CreateNamespace=true
